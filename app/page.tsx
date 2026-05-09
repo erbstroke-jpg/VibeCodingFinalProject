@@ -1,61 +1,75 @@
 // app/page.tsx
+"use client";
+
+import { useEffect } from "react";
 import { SOUNDS } from "@/lib/sounds";
-import { SoundCard } from "@/components/SoundCard";
+import { SoundOrb } from "@/components/SoundOrb";
 import { MasterControls } from "@/components/MasterControls";
 import { PresetBar } from "@/components/PresetBar";
+import { useSoundStore } from "@/store/useSoundStore";
 
 export default function Home() {
+  // Reactive background: shift hue based on weighted average of active sounds.
+  const playing = useSoundStore((s) => s.playing);
+  const volumes = useSoundStore((s) => s.volumes);
+
+  useEffect(() => {
+    let totalWeight = 0;
+    let weightedShift = 0;
+    for (const sound of SOUNDS) {
+      if (playing[sound.id]) {
+        const w = volumes[sound.id] ?? 0.5;
+        totalWeight += w;
+        weightedShift += sound.moodShift * w;
+      }
+    }
+    const finalShift = totalWeight > 0 ? weightedShift / totalWeight : 0;
+    document.body.style.setProperty("--mood-shift", `${finalShift}deg`);
+  }, [playing, volumes]);
+
   return (
-    <main className="min-h-dvh bg-[#0a0a0f] text-white">
-      <div className="mx-auto max-w-5xl px-5 py-10">
-        {/* Header */}
-        <header className="mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight">
-            Ambient Noise
-          </h1>
-          <p className="mt-2 text-sm text-white/50">
-            Mix sounds for focus, sleep, or calm. Click a card to toggle —
-            drag the slider to set volume.
-          </p>
-        </header>
+    <>
+      <div className="atmos-bg" aria-hidden />
+      <div className="atmos-noise" aria-hidden />
 
-        {/* Presets */}
-        <section className="mb-6" aria-labelledby="presets-heading">
-          <h2
-            id="presets-heading"
-            className="mb-3 text-xs font-medium uppercase tracking-wider text-white/40"
+      <main className="relative min-h-dvh">
+        <div className="mx-auto max-w-5xl px-5 py-10 sm:py-16">
+          {/* Header */}
+          <header className="mb-12 text-center sm:mb-16">
+            <h1 className="font-display text-5xl italic tracking-tight sm:text-6xl">
+              ambient
+            </h1>
+            <p className="mt-3 text-sm tracking-wide text-white/45">
+              A small place to gather your sounds.
+            </p>
+          </header>
+
+          {/* Presets */}
+          <section className="mb-10" aria-label="Presets">
+            <PresetBar />
+          </section>
+
+          {/* Sound orbs grid */}
+          <section
+            className="mb-12 grid grid-cols-3 gap-x-4 gap-y-10 sm:grid-cols-4 md:grid-cols-5"
+            aria-label="Sounds"
           >
-            Presets
-          </h2>
-          <PresetBar />
-        </section>
+            {SOUNDS.map((sound, i) => (
+              <SoundOrb key={sound.id} sound={sound} index={i} />
+            ))}
+          </section>
 
-        {/* Master controls */}
-        <section className="mb-8" aria-label="Master controls">
-          <MasterControls />
-        </section>
+          {/* Master controls — sticky at bottom on small screens */}
+          <div className="sticky bottom-4 z-10 mx-auto max-w-2xl sm:relative sm:bottom-auto">
+            <MasterControls />
+          </div>
 
-        {/* Sound grid */}
-        <section
-          aria-labelledby="sounds-heading"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
-        >
-          <h2 id="sounds-heading" className="sr-only">
-            Sounds
-          </h2>
-          {SOUNDS.map((sound) => (
-            <SoundCard key={sound.id} sound={sound} />
-          ))}
-        </section>
-
-        {/* Footer */}
-        <footer className="mt-12 border-t border-white/5 pt-6 text-xs text-white/30">
-          <p>
-            Built with Next.js, Tailwind, and Web Audio. Sound files licensed
-            under Pixabay Content License (CC0-equivalent).
-          </p>
-        </footer>
-      </div>
-    </main>
+          {/* Footer */}
+          <footer className="mt-16 text-center text-[11px] tracking-wider text-white/25">
+            <p>Drag any orb up or down to set volume · Click to toggle</p>
+          </footer>
+        </div>
+      </main>
+    </>
   );
 }

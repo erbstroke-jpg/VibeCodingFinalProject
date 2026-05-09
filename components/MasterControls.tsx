@@ -16,27 +16,44 @@ export function MasterControls() {
   const masterPct = Math.round(masterVolume * 100);
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
-      <div className="flex flex-wrap items-center gap-4">
+    <div
+      className="rounded-full border px-4 py-2.5 backdrop-blur-md"
+      style={{
+        background: "rgba(12, 10, 20, 0.6)",
+        borderColor: "var(--line)",
+      }}
+    >
+      <div className="flex items-center gap-4">
         {/* Play / Pause All */}
         <button
           onClick={toggleMaster}
           disabled={!hasActive}
           aria-label={masterPaused ? "Resume all sounds" : "Pause all sounds"}
           className={[
-            "flex size-11 items-center justify-center rounded-full transition-all",
-            "disabled:cursor-not-allowed disabled:opacity-30",
+            "flex size-8 items-center justify-center rounded-full transition-all",
+            "disabled:cursor-not-allowed disabled:opacity-25",
             hasActive
-              ? "bg-white text-black hover:scale-105"
+              ? "bg-white text-black hover:scale-110"
               : "bg-white/10 text-white/40",
           ].join(" ")}
         >
           {masterPaused ? <PlayIcon /> : <PauseIcon />}
         </button>
 
+        {/* Status */}
+        <div className="hidden min-w-[80px] sm:block">
+          <span className="text-[11px] uppercase tracking-[0.15em] text-white/40">
+            {activeCount > 0
+              ? `${activeCount} playing`
+              : masterPaused
+                ? "Paused"
+                : "Idle"}
+          </span>
+        </div>
+
         {/* Master volume */}
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <VolumeIcon className="size-4 shrink-0 text-white/50" />
+          <VolumeIcon />
           <input
             type="range"
             min={0}
@@ -44,40 +61,29 @@ export function MasterControls() {
             value={masterPct}
             onChange={(e) => setMasterVolume(Number(e.target.value) / 100)}
             aria-label="Master volume"
-            className="noise-slider w-full"
+            className="thin-slider w-full"
           />
-          <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/50">
-            {masterPct}%
+          <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-white/40">
+            {masterPct}
           </span>
         </div>
 
-        {/* Status + Stop All */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-white/40">
-            {activeCount > 0
-              ? `${activeCount} playing`
-              : masterPaused
-                ? "Paused"
-                : "Idle"}
-          </span>
-          <button
-            onClick={stopAll}
-            disabled={!hasActive}
-            className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/70 transition-colors hover:border-white/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            Stop all
-          </button>
-        </div>
+        {/* Stop All */}
+        <button
+          onClick={stopAll}
+          disabled={!hasActive}
+          className="text-[11px] uppercase tracking-[0.15em] text-white/40 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          Stop
+        </button>
       </div>
     </div>
   );
 }
 
-/* ---------- Inline icons (no icon-library dependency) ---------- */
-
 function PlayIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-3.5 fill-current" aria-hidden>
       <path d="M8 5v14l11-7z" />
     </svg>
   );
@@ -85,26 +91,25 @@ function PlayIcon() {
 
 function PauseIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-3.5 fill-current" aria-hidden>
       <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
     </svg>
   );
 }
 
-function VolumeIcon({ className }: { className?: string }) {
+function VolumeIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={className}
+      className="size-3.5 shrink-0 text-white/40"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
     >
       <path d="M11 5L6 9H2v6h4l5 4V5z" />
-      <path d="M15.54 8.46a5 5 0 010 7.07" />
     </svg>
   );
 }
