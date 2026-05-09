@@ -7,13 +7,9 @@ import * as engine from "@/lib/audio-engine";
 import { SOUNDS } from "@/lib/sounds";
 
 type State = {
-  /** Per-sound: is it currently playing? */
   playing: Record<string, boolean>;
-  /** Per-sound base volume in [0, 1]. */
   volumes: Record<string, number>;
-  /** Global volume multiplier in [0, 1]. */
   masterVolume: number;
-  /** When master-paused, we remember which ids were active so we can resume. */
   masterPaused: boolean;
   pausedByMaster: string[];
 };
@@ -24,7 +20,6 @@ type Actions = {
   setMasterVolume: (v: number) => void;
   toggleMaster: () => void;
   applyPreset: (mix: Record<string, number>) => void;
-  stopAll: () => void;
 };
 
 const initialPlaying: Record<string, boolean> = Object.fromEntries(
@@ -54,7 +49,7 @@ export const useSoundStore = create<State & Actions>((set, get) => ({
 
     set({
       playing: { ...playing, [id]: !wasPlaying },
-      // Any user toggle exits "master paused" mode.
+      // Any individual toggle exits "master paused" mode.
       masterPaused: false,
       pausedByMaster: [],
     });
@@ -78,22 +73,25 @@ export const useSoundStore = create<State & Actions>((set, get) => ({
     const { masterPaused, pausedByMaster, playing } = get();
 
     if (masterPaused) {
-      // Resume only the ones we paused.
+      // RESUME path: play the sounds we paused earlier.
       void engine.resumeMany(pausedByMaster);
       const restored = { ...playing };
       for (const id of pausedByMaster) restored[id] = true;
       set({ playing: restored, masterPaused: false, pausedByMaster: [] });
-    } else {
-      const wereActive = engine.pauseAll();
-      const cleared = { ...playing };
-      for (const id of wereActive) cleared[id] = false;
-      set({ playing: cleared, masterPaused: true, pausedByMaster: wereActive });
+      return;
     }
+
+    // PAUSE path: pause everything currently playing.
+    const wereActive = engine.pauseAll();
+    if (wereActive.length === 0) return; // nothing to do
+
+    const cleared = { ...playing };
+    for (const id of wereActive) cleared[id] = false;
+    set({ playing: cleared, masterPaused: true, pausedByMaster: wereActive });
   },
 
   applyPreset: (mix) => {
     const { masterVolume } = get();
-    // 1. Pause every sound NOT in the preset.
     const nextPlaying: Record<string, boolean> = { ...initialPlaying };
     const nextVolumes: Record<string, number> = { ...get().volumes };
 
@@ -112,15 +110,6 @@ export const useSoundStore = create<State & Actions>((set, get) => ({
     set({
       playing: nextPlaying,
       volumes: nextVolumes,
-      masterPaused: false,
-      pausedByMaster: [],
-    });
-  },
-
-  stopAll: () => {
-    engine.pauseAll();
-    set({
-      playing: { ...initialPlaying },
       masterPaused: false,
       pausedByMaster: [],
     });

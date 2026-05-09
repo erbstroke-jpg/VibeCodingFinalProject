@@ -4,12 +4,11 @@
 import { useEffect } from "react";
 import { SOUNDS } from "@/lib/sounds";
 import { SoundOrb } from "@/components/SoundOrb";
-import { MasterControls } from "@/components/MasterControls";
+import { MasterDock } from "@/components/MasterDock";
 import { PresetBar } from "@/components/PresetBar";
 import { useSoundStore } from "@/store/useSoundStore";
 
 export default function Home() {
-  // Reactive background: shift hue based on weighted average of active sounds.
   const playing = useSoundStore((s) => s.playing);
   const volumes = useSoundStore((s) => s.volumes);
 
@@ -33,25 +32,31 @@ export default function Home() {
       <div className="atmos-noise" aria-hidden />
 
       <main className="relative min-h-dvh">
-        <div className="mx-auto max-w-5xl px-5 py-10 sm:py-16">
-          {/* Header */}
+        <div className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
+          {/* Header — capital A, generous size */}
           <header className="mb-12 text-center sm:mb-16">
-            <h1 className="font-display text-5xl italic tracking-tight sm:text-6xl">
-              ambient
+            <h1
+              className="font-display text-6xl italic leading-none tracking-tight sm:text-7xl"
+              style={{ color: "#f4ede4" }}
+            >
+              Ambient
             </h1>
-            <p className="mt-3 text-sm tracking-wide text-white/45">
-              A small place to gather your sounds.
+            <p
+              className="mt-4 font-display text-base italic sm:text-lg"
+              style={{ color: "rgba(244, 237, 228, 0.5)" }}
+            >
+              A small place to gather your sounds
             </p>
           </header>
 
           {/* Presets */}
-          <section className="mb-10" aria-label="Presets">
+          <section className="mb-14" aria-label="Presets">
             <PresetBar />
           </section>
 
           {/* Sound orbs grid */}
           <section
-            className="mb-12 grid grid-cols-3 gap-x-4 gap-y-10 sm:grid-cols-4 md:grid-cols-5"
+            className="mb-14 grid grid-cols-3 gap-x-4 gap-y-12 sm:grid-cols-4 md:grid-cols-5"
             aria-label="Sounds"
           >
             {SOUNDS.map((sound, i) => (
@@ -59,14 +64,17 @@ export default function Home() {
             ))}
           </section>
 
-          {/* Master controls — sticky at bottom on small screens */}
-          <div className="sticky bottom-4 z-10 mx-auto max-w-2xl sm:relative sm:bottom-auto">
-            <MasterControls />
+          {/* Master dock — sticky bottom */}
+          <div className="sticky bottom-6 z-10 flex justify-center">
+            <MasterDock />
           </div>
 
-          {/* Footer */}
-          <footer className="mt-16 text-center text-[11px] tracking-wider text-white/25">
-            <p>Drag any orb up or down to set volume · Click to toggle</p>
+          {/* Footer hint */}
+          <footer
+            className="mt-12 text-center text-[10px] uppercase tracking-[0.25em]"
+            style={{ color: "rgba(244, 237, 228, 0.25)" }}
+          >
+            <p>Drag any orb up or down · Click to toggle</p>
           </footer>
         </div>
       </main>

@@ -1,17 +1,16 @@
 // components/SoundOrb.tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useSoundStore } from "@/store/useSoundStore";
 import type { Sound } from "@/lib/sounds";
 
 type Props = {
   sound: Sound;
-  /** Index for staggered reveal + float-phase variation. */
   index: number;
 };
 
-const RING_RADIUS = 46; // svg unit, viewBox 100x100
+const RING_RADIUS = 46;
 const RING_CIRCUM = 2 * Math.PI * RING_RADIUS;
 
 export function SoundOrb({ sound, index }: Props) {
@@ -24,14 +23,16 @@ export function SoundOrb({ sound, index }: Props) {
   const [dragging, setDragging] = useState(false);
   const orbRef = useRef<HTMLDivElement>(null);
 
-  // Float-phase variation: each orb starts at a different point in its cycle.
-  const floatDelay = `${(index * 0.7) % 8}s`;
+  // Each orb gets a unique drift trajectory and timing.
+  // We use index to vary the path so orbs don't move in lockstep.
+  const driftDuration = 14 + (index * 2.3) % 9; // 14-23s
+  const driftDelay = -((index * 1.7) % driftDuration);
   const breatheDelay = `${(index * 0.4) % 4}s`;
   const riseDelay = `${index * 0.06}s`;
 
-  /* ---------- Volume drag handler ----------
-     Vertical drag on the orb adjusts volume. We use pointer events for
-     trackpad + touch + mouse. Holding shift gives finer control. */
+  // Pick one of 5 drift patterns based on index — each orb takes a different path.
+  const driftPattern = `orb-drift-${(index % 5) + 1}`;
+
   const startVolumeDrag = (e: React.PointerEvent) => {
     if (!orbRef.current) return;
     e.preventDefault();
@@ -47,7 +48,6 @@ export function SoundOrb({ sound, index }: Props) {
     const onMove = (ev: PointerEvent) => {
       const dy = startY - ev.clientY;
       if (Math.abs(dy) > 3) moved = true;
-      // 200px of vertical travel = full volume range.
       const sensitivity = ev.shiftKey ? 400 : 200;
       const next = clamp01(startVol + dy / sensitivity);
       setVolume(sound.id, next);
@@ -58,7 +58,6 @@ export function SoundOrb({ sound, index }: Props) {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       setDragging(false);
-      // If user didn't drag, treat it as a click → toggle.
       if (!moved) toggle(sound.id);
     };
 
@@ -66,7 +65,6 @@ export function SoundOrb({ sound, index }: Props) {
     window.addEventListener("pointerup", onUp);
   };
 
-  /* ---------- Keyboard support ---------- */
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -82,15 +80,14 @@ export function SoundOrb({ sound, index }: Props) {
 
   const volumePct = Math.round(volume * 100);
   const dashOffset = RING_CIRCUM * (1 - volume);
-
-  // Show percentage label on hover, drag, or while playing.
   const showLabel = hover || dragging || isPlaying;
 
   return (
     <div
-      className="orb-rise orb-float flex flex-col items-center"
+      className={`orb-rise ${driftPattern} flex flex-col items-center`}
       style={{
-        animationDelay: `${riseDelay}, ${floatDelay}`,
+        animationDelay: `${riseDelay}, ${driftDelay}s`,
+        animationDuration: `0.8s, ${driftDuration}s`,
       }}
     >
       <div
@@ -104,13 +101,12 @@ export function SoundOrb({ sound, index }: Props) {
         onPointerLeave={() => setHover(false)}
         onKeyDown={onKeyDown}
         className={[
-          "relative size-[110px] sm:size-[130px] cursor-pointer rounded-full select-none",
-          "transition-[box-shadow,background] duration-700 ease-out",
+          "relative size-[110px] sm:size-[125px] cursor-grab active:cursor-grabbing",
+          "rounded-full select-none transition-[box-shadow,background] duration-700 ease-out",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent",
           isPlaying ? "orb-breathe" : "",
         ].join(" ")}
         style={{
-          // Each orb gets its own glow color from the catalog.
           ["--orb-glow" as string]: sound.glow,
           background: isPlaying
             ? `radial-gradient(circle at 30% 30%, ${sound.glow}, transparent 70%), radial-gradient(circle at 70% 70%, ${sound.glow}33, transparent 60%)`
@@ -118,7 +114,6 @@ export function SoundOrb({ sound, index }: Props) {
           animationDelay: breatheDelay,
         }}
       >
-        {/* Outer ring border */}
         <div
           className={[
             "absolute inset-0 rounded-full border transition-colors duration-500",
@@ -126,7 +121,6 @@ export function SoundOrb({ sound, index }: Props) {
           ].join(" ")}
         />
 
-        {/* Volume ring (SVG arc) */}
         <svg
           viewBox="0 0 100 100"
           className="absolute inset-0 size-full -rotate-90 pointer-events-none"
@@ -143,14 +137,11 @@ export function SoundOrb({ sound, index }: Props) {
             strokeDashoffset={dashOffset}
             strokeLinecap="round"
             className="transition-[stroke-dashoffset,stroke-width,opacity] duration-300 ease-out"
-            style={{
-              opacity: showLabel || isPlaying ? 1 : 0.35,
-            }}
+            style={{ opacity: showLabel || isPlaying ? 1 : 0.35 }}
           />
         </svg>
 
-        {/* Center content: emoji + percentage label */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span
             className={[
               "text-3xl sm:text-4xl transition-transform duration-500",
@@ -161,17 +152,16 @@ export function SoundOrb({ sound, index }: Props) {
           </span>
           <span
             className={[
-              "absolute bottom-[22%] font-body text-[10px] tabular-nums tracking-[0.15em] transition-opacity duration-300",
+              "absolute bottom-[22%] text-[10px] tabular-nums tracking-[0.15em] transition-opacity duration-300",
               showLabel ? "opacity-50" : "opacity-0",
             ].join(" ")}
-            style={{ color: "var(--ink)" }}
+            style={{ color: "#f4ede4" }}
           >
             {volumePct}
           </span>
         </div>
       </div>
 
-      {/* Label below orb */}
       <span
         className={[
           "mt-3 text-xs tracking-wide transition-colors duration-500",

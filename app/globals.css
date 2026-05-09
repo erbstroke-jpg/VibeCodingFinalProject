@@ -14,15 +14,29 @@
 }
 
 @layer base {
+  /* Force the warm cream color globally — fixes the "black text" issue
+     when web fonts haven't loaded and inherit some default. */
+  html,
+  body,
+  h1,
+  h2,
+  h3,
+  p,
+  span,
+  button,
+  input {
+    color: var(--ink);
+  }
+
   html,
   body {
     background: var(--bg-base);
-    color: var(--ink);
     font-family: var(--font-body), system-ui, sans-serif;
   }
 
   .font-display {
-    font-family: var(--font-display), Georgia, serif;
+    /* Fallback to a styled italic Georgia if Instrument Serif fails to load. */
+    font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
     font-weight: 400;
     letter-spacing: -0.01em;
   }
@@ -32,27 +46,16 @@
   }
 }
 
-/* ---------- Atmospheric background ----------
-   Two large radial gradients (warm + cool) on a dark base,
-   plus a SVG noise overlay for analog texture. */
+/* ---------- Atmospheric background ---------- */
 
 .atmos-bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   background:
-    radial-gradient(
-      ellipse 80% 60% at 20% 20%,
-      var(--bg-warm) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 70% 50% at 80% 80%,
-      var(--bg-cool) 0%,
-      transparent 55%
-    ),
+    radial-gradient(ellipse 80% 60% at 20% 20%, var(--bg-warm) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 80% 80%, var(--bg-cool) 0%, transparent 55%),
     var(--bg-base);
-  /* Reactive shift driven by JS via CSS variable on body. */
   filter: hue-rotate(var(--mood-shift, 0deg));
   transition: filter 4s ease-out;
 }
@@ -67,114 +70,99 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1, 0 0 0 0 1, 0 0 0 0 1, 0 0 0 0.7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* ---------- Float animation for orbs ----------
-   Each orb gets a unique float via inline animation-delay. */
+/* ---------- 5 drift trajectories ----------
+   Each pattern moves through different points so neighboring orbs
+   don't drift identically. Movements are subtle (max ~25px) so the
+   grid layout stays readable. */
 
-@keyframes orb-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  25% {
-    transform: translate3d(2px, -6px, 0);
-  }
-  50% {
-    transform: translate3d(-3px, -2px, 0);
-  }
-  75% {
-    transform: translate3d(-1px, -7px, 0);
-  }
+@keyframes orb-drift-1 {
+  0%,   100% { transform: translate3d(0, 0, 0); }
+  25%        { transform: translate3d(12px, -18px, 0); }
+  50%        { transform: translate3d(-8px, -22px, 0); }
+  75%        { transform: translate3d(-15px, -8px, 0); }
+}
+@keyframes orb-drift-2 {
+  0%,   100% { transform: translate3d(0, 0, 0); }
+  20%        { transform: translate3d(-14px, 10px, 0); }
+  45%        { transform: translate3d(8px, 18px, 0); }
+  70%        { transform: translate3d(18px, -6px, 0); }
+}
+@keyframes orb-drift-3 {
+  0%,   100% { transform: translate3d(0, 0, 0); }
+  30%        { transform: translate3d(20px, 14px, 0); }
+  55%        { transform: translate3d(6px, -16px, 0); }
+  80%        { transform: translate3d(-18px, -4px, 0); }
+}
+@keyframes orb-drift-4 {
+  0%,   100% { transform: translate3d(0, 0, 0); }
+  25%        { transform: translate3d(-10px, -14px, 0); }
+  50%        { transform: translate3d(14px, -8px, 0); }
+  75%        { transform: translate3d(8px, 18px, 0); }
+}
+@keyframes orb-drift-5 {
+  0%,   100% { transform: translate3d(0, 0, 0); }
+  35%        { transform: translate3d(16px, -12px, 0); }
+  60%        { transform: translate3d(-12px, 14px, 0); }
+  85%        { transform: translate3d(-6px, -18px, 0); }
 }
 
-.orb-float {
-  animation: orb-float 8s ease-in-out infinite;
-  will-change: transform;
-}
+.orb-drift-1 { animation: orb-rise 0.8s cubic-bezier(0.21,0.96,0.41,1.01) backwards, orb-drift-1 18s ease-in-out infinite; }
+.orb-drift-2 { animation: orb-rise 0.8s cubic-bezier(0.21,0.96,0.41,1.01) backwards, orb-drift-2 22s ease-in-out infinite; }
+.orb-drift-3 { animation: orb-rise 0.8s cubic-bezier(0.21,0.96,0.41,1.01) backwards, orb-drift-3 16s ease-in-out infinite; }
+.orb-drift-4 { animation: orb-rise 0.8s cubic-bezier(0.21,0.96,0.41,1.01) backwards, orb-drift-4 20s ease-in-out infinite; }
+.orb-drift-5 { animation: orb-rise 0.8s cubic-bezier(0.21,0.96,0.41,1.01) backwards, orb-drift-5 24s ease-in-out infinite; }
 
-/* ---------- Breathing animation for active orbs ---------- */
+/* ---------- Breathing for active orbs ---------- */
 
 @keyframes orb-breathe {
-  0%,
-  100% {
+  0%, 100% {
     box-shadow:
       0 0 0 0 rgba(255, 255, 255, 0),
       inset 0 0 30px rgba(255, 255, 255, 0.08);
   }
   50% {
     box-shadow:
-      0 0 40px 4px var(--orb-glow, rgba(255, 255, 255, 0.15)),
+      0 0 50px 6px var(--orb-glow, rgba(255, 255, 255, 0.15)),
       inset 0 0 40px rgba(255, 255, 255, 0.12);
   }
 }
+.orb-breathe { animation: orb-breathe 4s ease-in-out infinite; }
 
-.orb-breathe {
-  animation: orb-breathe 4s ease-in-out infinite;
-}
-
-/* ---------- Page-load stagger reveal ---------- */
+/* ---------- Page-load reveal ---------- */
 
 @keyframes orb-rise {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.orb-rise {
-  animation: orb-rise 0.8s cubic-bezier(0.21, 0.96, 0.41, 1.01) backwards;
-}
-
-/* ---------- Refined linear sliders (used in master bar) ---------- */
-
-.thin-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 2px;
-  border-radius: 9999px;
-  background: var(--line-strong);
-  outline: none;
-}
-
-.thin-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 9999px;
-  background: var(--ink);
-  cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.thin-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.25);
-}
-
-.thin-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border-radius: 9999px;
-  background: var(--ink);
-  border: none;
-  cursor: pointer;
-}
-
-.thin-slider::-moz-range-track {
-  height: 2px;
-  border-radius: 9999px;
-  background: var(--line-strong);
-}
-
-/* ---------- Reduced motion respect ---------- */
+/* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .orb-float,
-  .orb-breathe,
-  .orb-rise {
+  .orb-drift-1,
+  .orb-drift-2,
+  .orb-drift-3,
+  .orb-drift-4,
+  .orb-drift-5,
+  .orb-breathe {
     animation: none;
   }
 }
+
+/* ---------- Master dock — circular volume knob ----------
+   Custom knob, no native range input. Looks like a piece of
+   audio hardware, not an HTML form element. */
+
+.knob-track {
+  stroke: rgba(244, 237, 228, 0.1);
+}
+.knob-fill {
+  stroke: var(--ink);
+  transition: stroke-dashoffset 0.15s ease-out;
+}
+
+/* Glow pulse for the master button when it's the only way forward. */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 237, 228, 0.0); }
+  50%      { box-shadow: 0 0 0 8px rgba(244, 237, 228, 0.06); }
+}
+.pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
