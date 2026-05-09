@@ -25,23 +25,26 @@ export function BottomDock() {
         className="fixed inset-x-0 bottom-0 z-20 px-3 pb-3 pt-2 sm:px-5 sm:pb-5"
         style={{
           background:
-            "linear-gradient(to top, rgba(248, 238, 220, 0.95) 60%, rgba(248, 238, 220, 0))",
+            "linear-gradient(to top, rgba(14, 20, 36, 0.95) 60%, rgba(14, 20, 36, 0))",
         }}
       >
         <div
-          className="mx-auto flex max-w-5xl items-center gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md sm:gap-5 sm:px-5"
+          className="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md sm:gap-5 sm:px-5"
           style={{
-            background: "rgba(255, 250, 240, 0.85)",
-            borderColor: "var(--line)",
+            background: "rgba(26, 34, 56, 0.85)",
+            borderColor: "rgba(240, 232, 216, 0.12)",
             boxShadow:
-              "0 6px 24px rgba(61, 40, 23, 0.12), inset 0 1px 0 rgba(255,255,255,0.6)",
+              "0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05)",
           }}
         >
-          {/* LEFT — Now playing summary */}
+          {/* LEFT — Now playing */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <MixVisualizer sounds={activeSounds} />
             <div className="min-w-0 flex-1">
-              <div className="font-display truncate text-sm italic sm:text-base" style={{ color: "var(--ink)" }}>
+              <div
+                className="font-display truncate text-sm italic sm:text-base"
+                style={{ color: "var(--ink)" }}
+              >
                 {activeSounds.length === 0 && !masterPaused
                   ? "Choose a sound"
                   : masterPaused
@@ -70,20 +73,19 @@ export function BottomDock() {
               className={[
                 "flex size-11 shrink-0 items-center justify-center rounded-full transition-all",
                 "disabled:cursor-not-allowed disabled:opacity-25",
-                hasActive ? "hover:scale-105" : "",
+                hasActive ? "hover:scale-110" : "",
               ].join(" ")}
               style={{
-                background: hasActive ? "var(--ink)" : "rgba(61, 40, 23, 0.15)",
-                color: hasActive ? "var(--paper)" : "var(--ink-fade)",
+                background: hasActive ? "var(--ink)" : "rgba(240, 232, 216, 0.1)",
+                color: hasActive ? "#0e1424" : "var(--ink-fade)",
                 boxShadow: hasActive
-                  ? "0 4px 12px rgba(61, 40, 23, 0.25)"
+                  ? "0 4px 14px rgba(240, 232, 216, 0.2)"
                   : "none",
               }}
             >
               {masterPaused ? <PlayIcon /> : <PauseIcon />}
             </button>
 
-            {/* Master volume slider — hidden on very small screens */}
             <div className="hidden w-32 items-center gap-2 md:flex">
               <VolumeIcon />
               <input
@@ -98,13 +100,13 @@ export function BottomDock() {
             </div>
           </div>
 
-          {/* RIGHT — presets button */}
+          {/* RIGHT — presets */}
           <button
             onClick={() => setPresetsOpen(true)}
             className="flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 transition-all hover:scale-105 sm:px-4"
             style={{
-              borderColor: "var(--line)",
-              background: "rgba(61, 40, 23, 0.04)",
+              borderColor: "rgba(240, 232, 216, 0.18)",
+              background: "rgba(240, 232, 216, 0.05)",
               color: "var(--ink)",
             }}
           >
@@ -121,15 +123,14 @@ export function BottomDock() {
   );
 }
 
-/** Tiny dot visualization of active sounds. */
 function MixVisualizer({ sounds }: { sounds: typeof SOUNDS }) {
   if (sounds.length === 0) {
     return (
       <div
         className="flex size-11 shrink-0 items-center justify-center rounded-xl"
-        style={{ background: "rgba(61, 40, 23, 0.06)" }}
+        style={{ background: "rgba(240, 232, 216, 0.08)" }}
       >
-        <span className="text-base opacity-50">🎧</span>
+        <span className="text-base opacity-60">🎧</span>
       </div>
     );
   }
@@ -137,7 +138,7 @@ function MixVisualizer({ sounds }: { sounds: typeof SOUNDS }) {
   return (
     <div
       className="grid size-11 shrink-0 grid-cols-2 grid-rows-2 gap-0.5 rounded-xl p-1"
-      style={{ background: "rgba(61, 40, 23, 0.06)" }}
+      style={{ background: "rgba(240, 232, 216, 0.08)" }}
     >
       {sounds.slice(0, 4).map((s) => (
         <div
@@ -147,7 +148,6 @@ function MixVisualizer({ sounds }: { sounds: typeof SOUNDS }) {
           title={s.name}
         />
       ))}
-      {/* Fill empty cells if fewer than 4 sounds */}
       {Array.from({ length: Math.max(0, 4 - sounds.length) }).map((_, i) => (
         <div key={`empty-${i}`} />
       ))}

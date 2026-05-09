@@ -14,7 +14,6 @@ type Props = {
 export function PresetsModal({ open, onClose }: Props) {
   const applyPreset = useSoundStore((s) => s.applyPreset);
 
-  // Close on Escape
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -38,15 +37,14 @@ export function PresetsModal({ open, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl overflow-hidden rounded-3xl border"
         style={{
-          background: "var(--paper)",
-          borderColor: "var(--line)",
-          boxShadow: "0 24px 60px rgba(61, 40, 23, 0.3)",
+          background: "rgba(26, 34, 56, 0.95)",
+          borderColor: "rgba(240, 232, 216, 0.15)",
+          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.6)",
         }}
       >
-        {/* Header */}
         <div
           className="flex items-center justify-between px-6 py-5"
-          style={{ borderBottom: "1px solid var(--line-soft)" }}
+          style={{ borderBottom: "1px solid rgba(240, 232, 216, 0.08)" }}
         >
           <div>
             <h2 className="font-display text-2xl italic" style={{ color: "var(--ink)" }}>
@@ -59,7 +57,7 @@ export function PresetsModal({ open, onClose }: Props) {
           <button
             onClick={onClose}
             aria-label="Close"
-            className="flex size-9 items-center justify-center rounded-full transition-colors hover:bg-black/5"
+            className="flex size-9 items-center justify-center rounded-full transition-colors hover:bg-white/5"
             style={{ color: "var(--ink-soft)" }}
           >
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -68,7 +66,6 @@ export function PresetsModal({ open, onClose }: Props) {
           </button>
         </div>
 
-        {/* Preset cards */}
         <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
           {PRESETS.map((preset) => {
             const soundsInPreset = SOUNDS.filter((s) => preset.mix[s.id]);
@@ -81,14 +78,13 @@ export function PresetsModal({ open, onClose }: Props) {
                 }}
                 className="group relative overflow-hidden rounded-2xl border p-5 text-left transition-all hover:scale-[1.02]"
                 style={{
-                  background: "rgba(255, 250, 240, 0.6)",
-                  borderColor: "var(--line)",
+                  background: "rgba(240, 232, 216, 0.04)",
+                  borderColor: "rgba(240, 232, 216, 0.1)",
                 }}
               >
-                {/* Decorative blob in corner */}
                 <div
                   className="absolute -right-6 -top-6 size-20 rounded-full opacity-50 blur-xl transition-opacity group-hover:opacity-80"
-                  style={{ background: soundsInPreset[0]?.bg ?? "var(--peach)" }}
+                  style={{ background: soundsInPreset[0]?.bg ?? "#f4c87a" }}
                 />
 
                 <div className="relative">
@@ -102,15 +98,14 @@ export function PresetsModal({ open, onClose }: Props) {
                     {preset.description}
                   </p>
 
-                  {/* Sound chips */}
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {soundsInPreset.map((s) => (
                       <span
                         key={s.id}
-                        className="rounded-full px-2.5 py-1 text-[11px]"
+                        className="rounded-full px-2.5 py-1 text-[11px] font-medium"
                         style={{
                           background: s.bg,
-                          color: "var(--ink)",
+                          color: "#0e1424",
                         }}
                       >
                         {s.emoji} {s.name}

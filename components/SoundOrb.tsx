@@ -1,20 +1,15 @@
 // components/SoundOrb.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSoundStore } from "@/store/useSoundStore";
 import type { Sound } from "@/lib/sounds";
 
 type Props = {
   sound: Sound;
-  /** Index for orbit phase variation. */
   index: number;
-  /** Total number of orbs (for phase calculation). */
   total: number;
 };
-
-const RING_RADIUS = 44;
-const RING_CIRCUM = 2 * Math.PI * RING_RADIUS;
 
 export function SoundOrb({ sound, index, total }: Props) {
   const isPlaying = useSoundStore((s) => s.playing[sound.id] ?? false);
@@ -22,140 +17,170 @@ export function SoundOrb({ sound, index, total }: Props) {
   const toggle = useSoundStore((s) => s.toggle);
   const setVolume = useSoundStore((s) => s.setVolume);
 
-  const [hover, setHover] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
 
-  // Orbit parameters — alternate between two radii so orbs ring in 2 layers.
+  // Orbit parameters
   const radius = index % 2 === 0 ? 280 : 360;
-  // Start each orb at evenly-distributed phase points around the ring.
-  const startAngleSec = -(index / total) * 80; // negative = "skip ahead" in animation
-  // Slight per-orb speed variation so they don't lock in formation.
-  const orbitDuration = 80 + (index * 4) % 25; // 80–105s
-  const bobDelay = `${(index * 0.6) % 6}s`;
+  const orbitDuration = index % 2 === 0 ? 90 : 110;
+  const startFraction = index / total;
+  const orbitDelay = -startFraction * orbitDuration;
 
-  const startVolumeDrag = (e: React.PointerEvent) => {
-    e.preventDefault();
-    setDragging(true);
-    const startY = e.clientY;
-    const startVol = volume;
-    const target = e.currentTarget as HTMLElement;
-    target.setPointerCapture(e.pointerId);
-    let moved = false;
+  // Close popover when clicking outside.
+  useEffect(() => {
+    if (!popoverOpen) return;
+    const onDown = (e: PointerEvent) => {
+      const wrapper = wrapperRef.current;
+      const popover = popoverRef.current;
+      if (!wrapper && !popover) return;
+      const target = e.target as Node;
+      if (wrapper?.contains(target)) return;
+      if (popover?.contains(target)) return;
+      setPopoverOpen(false);
+    };
+    // Use capture so we catch clicks on other orbs too.
+    window.addEventListener("pointerdown", onDown, true);
+    return () => window.removeEventListener("pointerdown", onDown, true);
+  }, [popoverOpen]);
 
-    const onMove = (ev: PointerEvent) => {
-      const dy = startY - ev.clientY;
-      if (Math.abs(dy) > 3) moved = true;
-      const sensitivity = ev.shiftKey ? 400 : 200;
-      setVolume(sound.id, clamp01(startVol + dy / sensitivity));
+  // Close popover on Escape.
+  useEffect(() => {
+    if (!popoverOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPopoverOpen(false);
     };
-    const onUp = (ev: PointerEvent) => {
-      target.releasePointerCapture(ev.pointerId);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      setDragging(false);
-      if (!moved) toggle(sound.id);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [popoverOpen]);
+
+  const handleOrbClick = () => {
+    setPopoverOpen((v) => !v);
   };
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggle(sound.id);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setVolume(sound.id, clamp01(volume + 0.05));
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setVolume(sound.id, clamp01(volume - 0.05));
-    }
+  const handleTogglePlay = () => {
+    toggle(sound.id);
   };
 
   const volumePct = Math.round(volume * 100);
-  const dashOffset = RING_CIRCUM * (1 - volume);
-  const showLabel = hover || dragging || isPlaying;
 
   return (
     <div
-      className="orbit-wrapper fade-in"
-      style={
-        {
-          "--orbit-radius": `${radius}px`,
-          "--orbit-duration": `${orbitDuration}s`,
-          "--orbit-delay": `${startAngleSec}s`,
-          "--bob-delay": bobDelay,
-          "--orb-glow": sound.glow,
-        } as React.CSSProperties
-      }
+      ref={wrapperRef}
+      className={`orbit-wrapper ${popoverOpen ? "orbit-paused" : ""}`}
+      style={{
+        animationDuration: `${orbitDuration}s`,
+        animationDelay: `${orbitDelay}s`,
+        ["--orbit-radius" as string]: `${radius}px`,
+      }}
     >
-      <div className="orb-bob" style={{ animationDelay: bobDelay }}>
-        <div
-          role="button"
-          tabIndex={0}
+      <div className="orb-bob fade-in" style={{ animationDelay: `${(index * 0.7) % 6}s` }}>
+        {/* The orb */}
+        <button
+          type="button"
+          onClick={handleOrbClick}
           aria-pressed={isPlaying}
-          aria-label={`${sound.name} — ${isPlaying ? "playing" : "paused"} at ${volumePct}%`}
-          onPointerDown={startVolumeDrag}
-          onPointerEnter={() => setHover(true)}
-          onPointerLeave={() => setHover(false)}
-          onKeyDown={onKeyDown}
+          aria-expanded={popoverOpen}
+          aria-label={`${sound.name} — ${isPlaying ? "playing" : "paused"} at ${volumePct} percent`}
           className={[
-            "relative size-[78px] sm:size-[88px] cursor-grab active:cursor-grabbing",
-            "rounded-full select-none transition-all duration-500",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3d2817]/30 focus-visible:ring-offset-2",
-            isPlaying ? "orb-halo scale-110" : "scale-100 hover:scale-105",
+            "relative size-[80px] sm:size-[90px] rounded-full select-none transition-all duration-500",
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f0e8d8]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1424]",
+            isPlaying ? "orb-halo scale-110" : "scale-100 hover:scale-110",
+            popoverOpen && !isPlaying ? "orb-selected" : "",
           ].join(" ")}
           style={{
             background: `radial-gradient(circle at 35% 30%, #ffffff66, transparent 50%), ${sound.bg}`,
-            boxShadow: isPlaying
-              ? undefined // overridden by orb-halo animation
-              : "0 4px 14px rgba(61, 40, 23, 0.15), inset 0 -3px 8px rgba(61, 40, 23, 0.08)",
-            opacity: isPlaying ? 1 : 0.78,
+            boxShadow: isPlaying || popoverOpen
+              ? undefined
+              : "0 6px 20px rgba(0, 0, 0, 0.4), inset 0 -3px 8px rgba(0, 0, 0, 0.2)",
+            opacity: isPlaying ? 1 : 0.92,
+            ["--orb-glow" as string]: sound.glow,
           }}
         >
-          {/* Volume ring */}
-          <svg
-            viewBox="0 0 100 100"
-            className="absolute inset-0 size-full -rotate-90 pointer-events-none"
-            aria-hidden
-          >
-            <circle
-              cx="50"
-              cy="50"
-              r={RING_RADIUS}
-              fill="none"
-              stroke="#3d2817"
-              strokeWidth={isPlaying ? 1.4 : 0.6}
-              strokeDasharray={RING_CIRCUM}
-              strokeDashoffset={dashOffset}
-              strokeLinecap="round"
-              opacity={showLabel || isPlaying ? 0.55 : 0.2}
-              className="transition-[stroke-dashoffset,stroke-width,opacity] duration-300 ease-out"
-            />
-          </svg>
-
-          {/* Center: emoji */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <span className="text-2xl sm:text-3xl">{sound.emoji}</span>
-          </div>
-
-          {/* Volume label appears on hover/active */}
-          <span
-            className={[
-              "absolute -bottom-7 left-1/2 -translate-x-1/2 text-[10px] tabular-nums font-medium transition-opacity duration-300 pointer-events-none whitespace-nowrap",
-              showLabel ? "opacity-70" : "opacity-0",
-            ].join(" ")}
-            style={{ color: "var(--ink-soft)" }}
-          >
-            {sound.name} · {volumePct}
+          {/* Big emoji */}
+          <span className="text-4xl sm:text-[2.6rem] leading-none drop-shadow-sm" aria-hidden>
+            {sound.emoji}
           </span>
-        </div>
+        </button>
+
+        {/* Popover — appears above the orb when clicked */}
+        {popoverOpen && (
+          <div
+            ref={popoverRef}
+            className="pop-in absolute left-1/2 z-30"
+            style={{
+              bottom: "calc(100% + 14px)",
+              transform: "translateX(-50%)",
+            }}
+          >
+            <div
+              className="flex w-[200px] flex-col gap-3 rounded-2xl border p-3 backdrop-blur-md"
+              style={{
+                background: "rgba(26, 34, 56, 0.92)",
+                borderColor: "rgba(240, 232, 216, 0.18)",
+                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.5)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Title */}
+              <div className="flex items-center justify-between">
+                <span className="font-display text-base italic" style={{ color: "var(--ink)" }}>
+                  {sound.name}
+                </span>
+                <span className="text-[10px] tabular-nums" style={{ color: "var(--ink-fade)" }}>
+                  {volumePct}
+                </span>
+              </div>
+
+              {/* Play/pause + slider row */}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleTogglePlay}
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110"
+                  style={{
+                    background: isPlaying ? sound.bg : "rgba(240, 232, 216, 0.12)",
+                    color: isPlaying ? "#0e1424" : "var(--ink)",
+                  }}
+                >
+                  {isPlaying ? <PauseIcon /> : <PlayIcon />}
+                </button>
+
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={volumePct}
+                  onChange={(e) => setVolume(sound.id, Number(e.target.value) / 100)}
+                  aria-label={`${sound.name} volume`}
+                  className="vol-slider flex-1"
+                />
+              </div>
+            </div>
+
+            {/* Pointer triangle */}
+            <div
+              className="absolute left-1/2 -translate-x-1/2"
+              style={{
+                bottom: "-6px",
+                width: 0,
+                height: 0,
+                borderLeft: "6px solid transparent",
+                borderRight: "6px solid transparent",
+                borderTop: "6px solid rgba(26, 34, 56, 0.92)",
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function clamp01(v: number): number {
-  if (Number.isNaN(v)) return 0;
-  return Math.max(0, Math.min(1, v));
+function PlayIcon() {
+  return <svg viewBox="0 0 24 24" className="size-3.5 fill-current" aria-hidden><path d="M8 5v14l11-7z" /></svg>;
+}
+function PauseIcon() {
+  return <svg viewBox="0 0 24 24" className="size-3.5 fill-current" aria-hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>;
 }
