@@ -22,22 +22,37 @@ export function BottomDock() {
   return (
     <>
       <div
-        className="fixed inset-x-0 bottom-0 z-20 px-3 pb-3 pt-2 sm:px-5 sm:pb-5"
         style={{
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 50,
+          padding: "16px",
+          pointerEvents: "none",
           background:
-            "linear-gradient(to top, rgba(14, 20, 36, 0.95) 60%, rgba(14, 20, 36, 0))",
+            "linear-gradient(to top, rgba(14, 20, 36, 0.98) 50%, rgba(14, 20, 36, 0))",
         }}
       >
         <div
-          className="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md sm:gap-5 sm:px-5"
           style={{
-            background: "rgba(26, 34, 56, 0.85)",
-            borderColor: "rgba(240, 232, 216, 0.12)",
+            pointerEvents: "auto",
+            margin: "0 auto",
+            maxWidth: "720px",
+            display: "flex",
+            alignItems: "center",
+            gap: "16px",
+            padding: "14px 18px",
+            borderRadius: "20px",
+            background: "rgba(26, 34, 56, 0.95)",
+            border: "1px solid rgba(240, 232, 216, 0.15)",
             boxShadow:
-              "0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05)",
+              "0 12px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.05)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
           }}
         >
-          {/* LEFT — Now playing */}
+          {/* LEFT — Now playing summary */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <MixVisualizer sounds={activeSounds} />
             <div className="min-w-0 flex-1">
@@ -78,9 +93,7 @@ export function BottomDock() {
               style={{
                 background: hasActive ? "var(--ink)" : "rgba(240, 232, 216, 0.1)",
                 color: hasActive ? "#0e1424" : "var(--ink-fade)",
-                boxShadow: hasActive
-                  ? "0 4px 14px rgba(240, 232, 216, 0.2)"
-                  : "none",
+                boxShadow: hasActive ? "0 4px 14px rgba(240, 232, 216, 0.2)" : "none",
               }}
             >
               {masterPaused ? <PlayIcon /> : <PauseIcon />}
@@ -105,8 +118,8 @@ export function BottomDock() {
             onClick={() => setPresetsOpen(true)}
             className="flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 transition-all hover:scale-105 sm:px-4"
             style={{
-              borderColor: "rgba(240, 232, 216, 0.18)",
-              background: "rgba(240, 232, 216, 0.05)",
+              borderColor: "rgba(240, 232, 216, 0.2)",
+              background: "rgba(240, 232, 216, 0.06)",
               color: "var(--ink)",
             }}
           >
@@ -141,12 +154,7 @@ function MixVisualizer({ sounds }: { sounds: typeof SOUNDS }) {
       style={{ background: "rgba(240, 232, 216, 0.08)" }}
     >
       {sounds.slice(0, 4).map((s) => (
-        <div
-          key={s.id}
-          className="rounded-md"
-          style={{ background: s.bg }}
-          title={s.name}
-        />
+        <div key={s.id} className="rounded-md" style={{ background: s.bg }} title={s.name} />
       ))}
       {Array.from({ length: Math.max(0, 4 - sounds.length) }).map((_, i) => (
         <div key={`empty-${i}`} />

@@ -2,166 +2,125 @@
 "use client";
 
 /**
- * Night scene viewed from outside: a round window glowing warm,
- * cat silhouette inside, plant, rain on the glass, distant stars.
+ * A large round window. Cool blue night, rain on the glass.
+ * No characters or details — just the window itself.
  */
 export function CenterScene() {
   return (
-    <div className="pointer-events-none relative size-[300px] sm:size-[360px]">
+    <div className="pointer-events-none relative size-[420px] sm:size-[520px]">
       <svg
-        viewBox="0 0 360 360"
+        viewBox="0 0 520 520"
         className="size-full"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Warm interior glow — like a desk lamp inside the room */}
-          <radialGradient id="lamplight" cx="50%" cy="55%" r="55%">
-            <stop offset="0%"   stopColor="#fff2c8" />
-            <stop offset="35%"  stopColor="#f4c87a" />
-            <stop offset="70%"  stopColor="#c8804a" />
-            <stop offset="100%" stopColor="#5a3a30" />
+          {/* Cool blue night view through the glass */}
+          <radialGradient id="night-view" cx="50%" cy="40%" r="60%">
+            <stop offset="0%"   stopColor="#3a5878" />
+            <stop offset="55%"  stopColor="#1f3a5c" />
+            <stop offset="100%" stopColor="#0e1f3a" />
           </radialGradient>
-          {/* Halo around window — light bleeds onto the dark exterior */}
-          <radialGradient id="exterior-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%"   stopColor="#f4c87a" stopOpacity="0.5" />
-            <stop offset="60%"  stopColor="#f4c87a" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#f4c87a" stopOpacity="0" />
+          {/* Subtle outer halo so the window sits in the page warmly */}
+          <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"   stopColor="#6080a8" stopOpacity="0.15" />
+            <stop offset="100%" stopColor="#6080a8" stopOpacity="0" />
           </radialGradient>
-          <clipPath id="window-clip-night">
-            <circle cx="180" cy="180" r="125" />
+          <clipPath id="glass-clip">
+            <circle cx="260" cy="260" r="220" />
           </clipPath>
         </defs>
 
-        {/* Outer warm halo — bleeds beyond the frame */}
-        <circle cx="180" cy="180" r="170" fill="url(#exterior-glow)" />
+        {/* Outer subtle halo */}
+        <circle cx="260" cy="260" r="260" fill="url(#halo)" />
 
-        {/* Wooden frame */}
-        <circle cx="180" cy="180" r="135" fill="#3a2418" />
-        <circle cx="180" cy="180" r="128" fill="#5a3826" />
+        {/* Wooden frame, thicker outer */}
+        <circle cx="260" cy="260" r="232" fill="#2a1a12" />
+        <circle cx="260" cy="260" r="225" fill="#3a2418" />
 
-        {/* Interior lit room */}
-        <g clipPath="url(#window-clip-night)">
-          <rect x="55" y="55" width="250" height="250" fill="url(#lamplight)" className="lamp-flicker" />
+        {/* Glass area */}
+        <g clipPath="url(#glass-clip)">
+          {/* Sky/view */}
+          <rect x="40" y="40" width="440" height="440" fill="url(#night-view)" />
 
-          {/* Bookshelf silhouettes on the back wall */}
-          <g opacity="0.35" fill="#3a1e10">
-            <rect x="70"  y="155" width="6"  height="38" />
-            <rect x="78"  y="148" width="5"  height="45" />
-            <rect x="85"  y="158" width="6"  height="35" />
-            <rect x="93"  y="152" width="4"  height="42" />
-            <rect x="100" y="160" width="6"  height="33" />
-            <rect x="108" y="150" width="5"  height="44" />
-            <rect x="115" y="156" width="6"  height="38" />
-          </g>
+          {/* A few distant lights / window dots in the city */}
+          <circle cx="120" cy="350" r="1.5" fill="#f4c87a" opacity="0.6" />
+          <circle cx="145" cy="365" r="1.2" fill="#f4c87a" opacity="0.5" />
+          <circle cx="180" cy="340" r="1.5" fill="#f4c87a" opacity="0.7" />
+          <circle cx="220" cy="370" r="1.2" fill="#f4c87a" opacity="0.55" />
+          <circle cx="320" cy="360" r="1.5" fill="#f4c87a" opacity="0.6" />
+          <circle cx="360" cy="345" r="1.2" fill="#f4c87a" opacity="0.5" />
+          <circle cx="395" cy="365" r="1.5" fill="#f4c87a" opacity="0.65" />
 
-          {/* Window sill / table */}
-          <rect x="55" y="245" width="250" height="60" fill="#3a1e10" />
-          <rect x="55" y="240" width="250" height="6"  fill="#5a3220" />
+          {/* Distant city skyline silhouette */}
+          <path
+            d="M 40 400 L 80 380 L 80 360 L 110 360 L 110 390 L 150 390 L 150 350 L 200 350 L 200 380 L 240 380 L 240 340 L 290 340 L 290 380 L 340 380 L 340 360 L 390 360 L 390 380 L 440 380 L 480 400 L 480 480 L 40 480 Z"
+            fill="#0a1828"
+            opacity="0.85"
+          />
 
-          {/* A book on the sill */}
-          <g transform="translate(160, 224)">
-            <rect width="44" height="6" rx="1" fill="#7a4030" />
-            <rect width="44" height="2" y="6" fill="#5a2a20" />
-            <line x1="6" y1="3" x2="38" y2="3" stroke="#f4c87a" strokeWidth="0.4" opacity="0.5" />
-          </g>
-
-          {/* Tea cup with steam */}
-          <g transform="translate(218, 218)">
-            <ellipse cx="10" cy="20" rx="11" ry="3" fill="#3a1e10" opacity="0.4" />
-            <path d="M 0 8 L 2 22 Q 2 24 4 24 L 16 24 Q 18 24 18 22 L 20 8 Z" fill="#e8d4b8" />
-            <path d="M 18 12 Q 24 12 24 16 Q 24 20 18 20" fill="none" stroke="#e8d4b8" strokeWidth="2" />
-            <ellipse cx="10" cy="9" rx="9" ry="2" fill="#6a3826" />
-            {/* steam */}
-            <path d="M 6 4 Q 8 0 6 -4 Q 4 -8 7 -10" fill="none" stroke="#fff8e0" strokeWidth="0.8" opacity="0.5" />
-            <path d="M 14 4 Q 12 0 14 -4 Q 16 -8 13 -10" fill="none" stroke="#fff8e0" strokeWidth="0.8" opacity="0.5" />
-          </g>
-
-          {/* Cat silhouette curled on the sill — looking out */}
-          <g transform="translate(85, 200)">
-            <ellipse cx="28" cy="48" rx="32" ry="13" fill="#1a0e08" />
-            <ellipse cx="28" cy="38" rx="26" ry="22" fill="#1a0e08" />
-            <circle cx="55" cy="28" r="14" fill="#1a0e08" />
-            {/* ears */}
-            <path d="M 44 18 L 47 6 L 53 20 Z" fill="#1a0e08" />
-            <path d="M 60 18 L 67 8 L 64 22 Z" fill="#1a0e08" />
-            {/* tail */}
-            <path
-              className="cat-tail"
-              d="M -4 50 Q -20 36 -14 22 Q -10 28 -8 38"
-              fill="#1a0e08"
-              stroke="#1a0e08"
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            {/* glowing eyes */}
-            <circle cx="56" cy="26" r="1.4" fill="#f4c87a" />
-            <circle cx="62" cy="26" r="1.4" fill="#f4c87a" />
-          </g>
-
-          {/* Houseplant */}
-          <g transform="translate(245, 195)">
-            <path d="M 0 42 L 6 64 L 38 64 L 44 42 Z" fill="#2a1810" />
-            <rect x="-2" y="38" width="48" height="6" rx="1" fill="#3a2418" />
-            <g className="leaf-sway" style={{ animationDelay: "0s" }}>
-              <ellipse cx="14" cy="22" rx="9" ry="16" fill="#2a4a2a" transform="rotate(-25 14 22)" />
-            </g>
-            <g className="leaf-sway" style={{ animationDelay: "1.5s" }}>
-              <ellipse cx="22" cy="10" rx="8" ry="18" fill="#3a5a3a" />
-            </g>
-            <g className="leaf-sway" style={{ animationDelay: "3s" }}>
-              <ellipse cx="32" cy="22" rx="9" ry="16" fill="#2a4a2a" transform="rotate(25 32 22)" />
-            </g>
-          </g>
-
-          {/* ---------- Rain on the glass ---------- */}
-          {[
-            { x: 70,  delay: 0,   dur: 1.6 },
-            { x: 95,  delay: 0.8, dur: 2.0 },
-            { x: 115, delay: 0.3, dur: 1.4 },
-            { x: 145, delay: 1.2, dur: 1.8 },
-            { x: 168, delay: 0.6, dur: 1.5 },
-            { x: 195, delay: 0.0, dur: 1.7 },
-            { x: 220, delay: 1.0, dur: 1.9 },
-            { x: 248, delay: 0.4, dur: 1.6 },
-            { x: 270, delay: 0.9, dur: 1.4 },
-            { x: 295, delay: 0.2, dur: 1.7 },
-          ].map((d, i) => (
-            <g key={i}>
+          {/* Many rain streaks running down the glass */}
+          {Array.from({ length: 26 }).map((_, i) => {
+            const x = 60 + (i * 17) % 420;
+            const delay = (i * 0.27) % 2;
+            const dur = 1.4 + (i % 5) * 0.18;
+            return (
               <ellipse
-                cx={d.x}
-                cy="55"
+                key={i}
+                cx={x}
+                cy={50}
                 rx="1.4"
-                ry="6"
-                fill="#fff8e0"
+                ry="9"
+                fill="#a8c8e8"
                 opacity="0.55"
                 className="rain-drop"
-                style={{ animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s` }}
+                style={{
+                  animationDelay: `${delay}s`,
+                  animationDuration: `${dur}s`,
+                }}
               />
+            );
+          })}
+          {Array.from({ length: 22 }).map((_, i) => {
+            const x = 70 + (i * 19 + 11) % 410;
+            const delay = (i * 0.31 + 0.5) % 2;
+            const dur = 1.6 + (i % 4) * 0.2;
+            return (
               <ellipse
-                cx={d.x + 4}
-                cy="55"
-                rx="1.4"
-                ry="6"
-                fill="#fff8e0"
+                key={`b-${i}`}
+                cx={x}
+                cy={50}
+                rx="1.2"
+                ry="7"
+                fill="#a8c8e8"
                 opacity="0.4"
                 className="rain-drop"
-                style={{ animationDelay: `${d.delay + 0.7}s`, animationDuration: `${d.dur + 0.2}s` }}
+                style={{
+                  animationDelay: `${delay}s`,
+                  animationDuration: `${dur}s`,
+                }}
               />
-            </g>
-          ))}
+            );
+          })}
+
+          {/* Static water beads on the glass — they don't move, just shine */}
+          <circle cx="120" cy="180" r="3" fill="#cce0f5" opacity="0.5" />
+          <circle cx="130" cy="178" r="1.5" fill="#fff" opacity="0.7" />
+          <circle cx="280" cy="220" r="2.5" fill="#cce0f5" opacity="0.5" />
+          <circle cx="287" cy="218" r="1.2" fill="#fff" opacity="0.7" />
+          <circle cx="380" cy="160" r="3.5" fill="#cce0f5" opacity="0.5" />
+          <circle cx="389" cy="156" r="1.6" fill="#fff" opacity="0.7" />
+          <circle cx="200" cy="290" r="2.2" fill="#cce0f5" opacity="0.5" />
+          <circle cx="206" cy="287" r="1" fill="#fff" opacity="0.7" />
+          <circle cx="350" cy="280" r="2.8" fill="#cce0f5" opacity="0.5" />
+          <circle cx="358" cy="276" r="1.4" fill="#fff" opacity="0.7" />
         </g>
 
-        {/* Window mullions */}
-        <line x1="180" y1="55"  x2="180" y2="305" stroke="#3a2418" strokeWidth="5" />
-        <line x1="55"  y1="180" x2="305" y2="180" stroke="#3a2418" strokeWidth="5" />
+        {/* Window mullions (cross divider) */}
+        <line x1="260" y1="40"  x2="260" y2="480" stroke="#2a1a12" strokeWidth="6" />
+        <line x1="40"  y1="260" x2="480" y2="260" stroke="#2a1a12" strokeWidth="6" />
 
-        {/* Inner glass shadow */}
-        <circle
-          cx="180" cy="180" r="125"
-          fill="none"
-          stroke="rgba(0,0,0,0.4)"
-          strokeWidth="2"
-        />
+        {/* Inner glass shadow ring */}
+        <circle cx="260" cy="260" r="220" fill="none" stroke="rgba(0,0,0,0.5)" strokeWidth="2" />
       </svg>
     </div>
   );

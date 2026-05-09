@@ -21,30 +21,26 @@ export function SoundOrb({ sound, index, total }: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  // Orbit parameters
-  const radius = index % 2 === 0 ? 280 : 360;
-  const orbitDuration = index % 2 === 0 ? 90 : 110;
+  // Outer orbit reaches 380px, inner 320px.
+  const radius = index % 2 === 0 ? 320 : 380;
+  const orbitDuration = index % 2 === 0 ? 95 : 120;
   const startFraction = index / total;
   const orbitDelay = -startFraction * orbitDuration;
 
-  // Close popover when clicking outside.
   useEffect(() => {
     if (!popoverOpen) return;
     const onDown = (e: PointerEvent) => {
       const wrapper = wrapperRef.current;
       const popover = popoverRef.current;
-      if (!wrapper && !popover) return;
       const target = e.target as Node;
       if (wrapper?.contains(target)) return;
       if (popover?.contains(target)) return;
       setPopoverOpen(false);
     };
-    // Use capture so we catch clicks on other orbs too.
     window.addEventListener("pointerdown", onDown, true);
     return () => window.removeEventListener("pointerdown", onDown, true);
   }, [popoverOpen]);
 
-  // Close popover on Escape.
   useEffect(() => {
     if (!popoverOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -54,12 +50,13 @@ export function SoundOrb({ sound, index, total }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [popoverOpen]);
 
+  // Click on orb: open popover AND start playing if not already playing.
+  // This is the key UX fix — user expects sound on click.
   const handleOrbClick = () => {
+    if (!isPlaying) {
+      toggle(sound.id);
+    }
     setPopoverOpen((v) => !v);
-  };
-
-  const handleTogglePlay = () => {
-    toggle(sound.id);
   };
 
   const volumePct = Math.round(volume * 100);
@@ -75,7 +72,6 @@ export function SoundOrb({ sound, index, total }: Props) {
       }}
     >
       <div className="orb-bob fade-in" style={{ animationDelay: `${(index * 0.7) % 6}s` }}>
-        {/* The orb */}
         <button
           type="button"
           onClick={handleOrbClick}
@@ -83,46 +79,39 @@ export function SoundOrb({ sound, index, total }: Props) {
           aria-expanded={popoverOpen}
           aria-label={`${sound.name} — ${isPlaying ? "playing" : "paused"} at ${volumePct} percent`}
           className={[
-            "relative size-[80px] sm:size-[90px] rounded-full select-none transition-all duration-500",
+            "relative flex size-[68px] sm:size-[78px] items-center justify-center rounded-full select-none transition-all duration-500",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f0e8d8]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1424]",
             isPlaying ? "orb-halo scale-110" : "scale-100 hover:scale-110",
-            popoverOpen && !isPlaying ? "orb-selected" : "",
           ].join(" ")}
           style={{
             background: `radial-gradient(circle at 35% 30%, #ffffff66, transparent 50%), ${sound.bg}`,
             boxShadow: isPlaying || popoverOpen
               ? undefined
-              : "0 6px 20px rgba(0, 0, 0, 0.4), inset 0 -3px 8px rgba(0, 0, 0, 0.2)",
-            opacity: isPlaying ? 1 : 0.92,
+              : "0 6px 20px rgba(0, 0, 0, 0.5), inset 0 -3px 8px rgba(0, 0, 0, 0.2)",
+            opacity: isPlaying ? 1 : 0.85,
             ["--orb-glow" as string]: sound.glow,
           }}
         >
-          {/* Big emoji */}
-          <span className="text-4xl sm:text-[2.6rem] leading-none drop-shadow-sm" aria-hidden>
+          <span className="text-[2rem] sm:text-[2.2rem] leading-none" aria-hidden>
             {sound.emoji}
           </span>
         </button>
 
-        {/* Popover — appears above the orb when clicked */}
         {popoverOpen && (
           <div
             ref={popoverRef}
             className="pop-in absolute left-1/2 z-30"
-            style={{
-              bottom: "calc(100% + 14px)",
-              transform: "translateX(-50%)",
-            }}
+            style={{ bottom: "calc(100% + 14px)", transform: "translateX(-50%)" }}
           >
             <div
-              className="flex w-[200px] flex-col gap-3 rounded-2xl border p-3 backdrop-blur-md"
+              className="flex w-[210px] flex-col gap-3 rounded-2xl border p-3 backdrop-blur-md"
               style={{
-                background: "rgba(26, 34, 56, 0.92)",
+                background: "rgba(26, 34, 56, 0.95)",
                 borderColor: "rgba(240, 232, 216, 0.18)",
-                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.5)",
+                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.6)",
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Title */}
               <div className="flex items-center justify-between">
                 <span className="font-display text-base italic" style={{ color: "var(--ink)" }}>
                   {sound.name}
@@ -132,11 +121,10 @@ export function SoundOrb({ sound, index, total }: Props) {
                 </span>
               </div>
 
-              {/* Play/pause + slider row */}
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={handleTogglePlay}
+                  onClick={() => toggle(sound.id)}
                   aria-label={isPlaying ? "Pause" : "Play"}
                   className="flex size-8 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110"
                   style={{
@@ -159,7 +147,6 @@ export function SoundOrb({ sound, index, total }: Props) {
               </div>
             </div>
 
-            {/* Pointer triangle */}
             <div
               className="absolute left-1/2 -translate-x-1/2"
               style={{
@@ -168,7 +155,7 @@ export function SoundOrb({ sound, index, total }: Props) {
                 height: 0,
                 borderLeft: "6px solid transparent",
                 borderRight: "6px solid transparent",
-                borderTop: "6px solid rgba(26, 34, 56, 0.92)",
+                borderTop: "6px solid rgba(26, 34, 56, 0.95)",
               }}
             />
           </div>

@@ -3,18 +3,16 @@
 @tailwind utilities;
 
 :root {
-  /* Deep night palette — lo-fi study vibe */
-  --night:        #0e1424;   /* deep navy almost black */
-  --night-soft:   #1a2238;   /* lighter navy */
-  --indigo:       #2a2150;   /* indigo glow */
-  --plum:         #3a2540;   /* warm plum */
-  --warm-light:   #f4c87a;   /* the lamp through the window */
-  --moon:         #e8e0c8;   /* moon cream */
-  --ink:          #f0e8d8;   /* warm cream text on dark */
-  --ink-soft:     rgba(240, 232, 216, 0.65);
-  --ink-fade:     rgba(240, 232, 216, 0.4);
-  --line:         rgba(240, 232, 216, 0.12);
-  --line-soft:    rgba(240, 232, 216, 0.06);
+  /* Cooler blue night palette */
+  --night:        #0c1626;
+  --night-soft:   #142035;
+  --indigo:       #1a2848;
+  --steel:        #1f3754;
+  --moon:         #d4e4f0;
+  --ink:          #e8f0fa;
+  --ink-soft:     rgba(232, 240, 250, 0.7);
+  --ink-fade:     rgba(232, 240, 250, 0.45);
+  --line:         rgba(232, 240, 250, 0.12);
 }
 
 @layer base {
@@ -39,16 +37,15 @@
   }
 }
 
-/* ---------- Night sky background ---------- */
-
+/* Cool blue night background */
 .night-bg {
   position: fixed;
   inset: 0;
   z-index: -3;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, var(--indigo) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 40% at 20% 100%, var(--plum) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 40% at 100% 80%, #1a3050 0%, transparent 55%),
+    radial-gradient(ellipse 90% 60% at 50% 0%,   var(--steel) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 20% 100%, var(--indigo) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 80%, #1a3050 0%, transparent 60%),
     var(--night);
 }
 
@@ -57,45 +54,34 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.15;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1, 0 0 0 0 1, 0 0 0 0 1, 0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* ---------- Twinkling stars layer ----------
-   Many small white dots randomly placed via repeating gradients. */
-.night-stars {
+/* Page-wide rain falling — subtle blue streaks across the whole screen */
+.page-rain {
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 8% 12%,  rgba(255,255,255,0.85), transparent 50%),
-    radial-gradient(1px 1px at 22% 35%, rgba(255,255,255,0.6),  transparent 50%),
-    radial-gradient(1px 1px at 38% 18%, rgba(255,255,255,0.7),  transparent 50%),
-    radial-gradient(1px 1px at 55% 8%,  rgba(255,255,255,0.5),  transparent 50%),
-    radial-gradient(1px 1px at 68% 28%, rgba(255,255,255,0.7),  transparent 50%),
-    radial-gradient(1px 1px at 82% 14%, rgba(255,255,255,0.6),  transparent 50%),
-    radial-gradient(1px 1px at 92% 42%, rgba(255,255,255,0.7),  transparent 50%),
-    radial-gradient(1px 1px at 12% 58%, rgba(255,255,255,0.5),  transparent 50%),
-    radial-gradient(1px 1px at 28% 78%, rgba(255,255,255,0.4),  transparent 50%),
-    radial-gradient(1px 1px at 48% 88%, rgba(255,255,255,0.5),  transparent 50%),
-    radial-gradient(1px 1px at 75% 75%, rgba(255,255,255,0.6),  transparent 50%),
-    radial-gradient(1.5px 1.5px at 15% 22%, rgba(255,255,255,0.9), transparent 50%),
-    radial-gradient(1.5px 1.5px at 60% 50%, rgba(255,255,255,0.8), transparent 50%),
-    radial-gradient(1.5px 1.5px at 88% 65%, rgba(255,255,255,0.85), transparent 50%);
-  animation: star-twinkle 8s ease-in-out infinite;
+  overflow: hidden;
+  opacity: 0.5;
 }
 
-@keyframes star-twinkle {
-  0%, 100% { opacity: 0.7; }
-  50%      { opacity: 1; }
+@keyframes page-rain-fall {
+  from { transform: translateY(-100vh); }
+  to   { transform: translateY(100vh); }
 }
 
-/* ---------- ORBIT ----------
-   Wrapper rotates, orb-bob is offset and bobs. When .orbit-paused class
-   is added (orb is clicked), the wrapper's rotation freezes via paused. */
+.page-rain-streak {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(168, 200, 232, 0.5), transparent);
+  animation: page-rain-fall linear infinite;
+}
 
+/* ORBIT */
 .orbit-wrapper {
   position: absolute;
   top: 50%;
@@ -118,11 +104,10 @@
 
 .orb-bob {
   position: absolute;
-  left: calc(var(--orbit-radius, 280px) - 44px);
-  top: -44px;
+  left: calc(var(--orbit-radius, 320px) - 39px);
+  top: -39px;
   animation: orb-bob 6s ease-in-out infinite;
 }
-
 .orbit-paused .orb-bob {
   animation-play-state: paused;
 }
@@ -132,93 +117,59 @@
   50%      { transform: translateY(-6px) scale(1.04); }
 }
 
-/* Active orb halo */
 @keyframes orb-halo {
   0%, 100% {
     box-shadow:
-      0 0 28px 4px var(--orb-glow, rgba(255,200,150,0.5)),
-      inset 0 -4px 12px rgba(255,255,255,0.18);
+      0 0 24px 4px var(--orb-glow, rgba(168, 200, 232, 0.5)),
+      inset 0 -3px 8px rgba(255,255,255,0.18);
   }
   50% {
     box-shadow:
-      0 0 44px 8px var(--orb-glow, rgba(255,200,150,0.7)),
-      inset 0 -4px 12px rgba(255,255,255,0.25);
+      0 0 40px 8px var(--orb-glow, rgba(168, 200, 232, 0.7)),
+      inset 0 -3px 8px rgba(255,255,255,0.25);
   }
 }
 .orb-halo { animation: orb-halo 5s ease-in-out infinite; }
 
-/* Selected orb — strong steady glow */
-.orb-selected {
-  box-shadow:
-    0 0 60px 12px var(--orb-glow, rgba(255,200,150,0.8)),
-    inset 0 -4px 12px rgba(255,255,255,0.3) !important;
-}
-
-/* Page-load fade */
 @keyframes soft-fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
 .fade-in { animation: soft-fade-in 1.4s ease-out backwards; }
 
-/* Volume popover slide-in */
 @keyframes pop-in {
   from { opacity: 0; transform: translate(-50%, 8px) scale(0.9); }
   to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 .pop-in { animation: pop-in 0.25s cubic-bezier(0.21, 0.96, 0.41, 1.01); }
 
-/* Rain droplets */
+/* Window rain on glass */
 @keyframes raindrop {
   0%   { transform: translateY(-10px); opacity: 0; }
   20%  { opacity: 0.7; }
-  100% { transform: translateY(60px); opacity: 0; }
+  100% { transform: translateY(80px); opacity: 0; }
 }
 .rain-drop { animation: raindrop 1.8s linear infinite; }
 
-/* Cat tail wiggle */
-@keyframes tail-wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(8deg); }
-}
-.cat-tail { animation: tail-wiggle 4s ease-in-out infinite; transform-origin: bottom center; }
-
-/* Plant leaf sway */
-@keyframes leaf-sway {
-  0%, 100% { transform: rotate(-2deg); }
-  50%      { transform: rotate(2deg); }
-}
-.leaf-sway { animation: leaf-sway 5s ease-in-out infinite; transform-origin: bottom center; }
-
-/* Lamp glow flicker — very subtle */
-@keyframes lamp-flicker {
-  0%, 100% { opacity: 0.95; }
-  50%      { opacity: 1; }
-  73%      { opacity: 0.92; }
-}
-.lamp-flicker { animation: lamp-flicker 7s ease-in-out infinite; }
-
 @media (prefers-reduced-motion: reduce) {
-  .orbit-wrapper, .orb-bob, .orb-halo, .rain-drop, .cat-tail, .leaf-sway, .lamp-flicker, .night-stars {
+  .orbit-wrapper, .orb-bob, .orb-halo, .rain-drop, .page-rain-streak {
     animation: none;
   }
 }
 
-/* ---------- Modal backdrop ---------- */
 .modal-backdrop {
-  background: rgba(14, 20, 36, 0.6);
+  background: rgba(12, 22, 38, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
-/* ---------- Volume slider — vertical, in the popover ---------- */
 .vol-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 4px;
   border-radius: 9999px;
-  background: rgba(240, 232, 216, 0.18);
+  background: rgba(232, 240, 250, 0.18);
   outline: none;
 }
 .vol-slider::-webkit-slider-thumb {
@@ -229,7 +180,7 @@
   background: var(--moon);
   cursor: pointer;
   transition: transform 0.15s;
-  box-shadow: 0 0 8px rgba(232, 224, 200, 0.4);
+  box-shadow: 0 0 8px rgba(212, 228, 240, 0.5);
 }
 .vol-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
 .vol-slider::-moz-range-thumb {
@@ -238,16 +189,15 @@
   background: var(--moon);
   border: none;
   cursor: pointer;
-  box-shadow: 0 0 8px rgba(232, 224, 200, 0.4);
+  box-shadow: 0 0 8px rgba(212, 228, 240, 0.5);
 }
 
-/* Master slider in dock — same style */
 .cream-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 3px;
   border-radius: 9999px;
-  background: rgba(240, 232, 216, 0.15);
+  background: rgba(232, 240, 250, 0.18);
   outline: none;
 }
 .cream-slider::-webkit-slider-thumb {
