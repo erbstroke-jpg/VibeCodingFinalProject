@@ -4,7 +4,7 @@
 
 A web app where you mix ambient sounds (rain, ocean, fireplace, white noise, …) into your own quiet soundscape for focus, sleep, or calm. Built in one day using disciplined vibe coding.
 
-**Live:** _add Vercel URL after deploy_
+**Live:** [_add Vercel URL after deploy_](https://vibe-coding-final-project.vercel.app)
 
 ---
 
