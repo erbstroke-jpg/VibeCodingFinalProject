@@ -1,19 +1,22 @@
 // components/SoundOrb.tsx
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useSoundStore } from "@/store/useSoundStore";
 import type { Sound } from "@/lib/sounds";
 
 type Props = {
   sound: Sound;
+  /** Index for orbit phase variation. */
   index: number;
+  /** Total number of orbs (for phase calculation). */
+  total: number;
 };
 
-const RING_RADIUS = 46;
+const RING_RADIUS = 44;
 const RING_CIRCUM = 2 * Math.PI * RING_RADIUS;
 
-export function SoundOrb({ sound, index }: Props) {
+export function SoundOrb({ sound, index, total }: Props) {
   const isPlaying = useSoundStore((s) => s.playing[sound.id] ?? false);
   const volume = useSoundStore((s) => s.volumes[sound.id] ?? 0.5);
   const toggle = useSoundStore((s) => s.toggle);
@@ -21,38 +24,30 @@ export function SoundOrb({ sound, index }: Props) {
 
   const [hover, setHover] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const orbRef = useRef<HTMLDivElement>(null);
 
-  // Each orb gets a unique drift trajectory and timing.
-  // We use index to vary the path so orbs don't move in lockstep.
-  const driftDuration = 14 + (index * 2.3) % 9; // 14-23s
-  const driftDelay = -((index * 1.7) % driftDuration);
-  const breatheDelay = `${(index * 0.4) % 4}s`;
-  const riseDelay = `${index * 0.06}s`;
-
-  // Pick one of 5 drift patterns based on index — each orb takes a different path.
-  const driftPattern = `orb-drift-${(index % 5) + 1}`;
+  // Orbit parameters — alternate between two radii so orbs ring in 2 layers.
+  const radius = index % 2 === 0 ? 280 : 360;
+  // Start each orb at evenly-distributed phase points around the ring.
+  const startAngleSec = -(index / total) * 80; // negative = "skip ahead" in animation
+  // Slight per-orb speed variation so they don't lock in formation.
+  const orbitDuration = 80 + (index * 4) % 25; // 80–105s
+  const bobDelay = `${(index * 0.6) % 6}s`;
 
   const startVolumeDrag = (e: React.PointerEvent) => {
-    if (!orbRef.current) return;
     e.preventDefault();
     setDragging(true);
-
     const startY = e.clientY;
     const startVol = volume;
     const target = e.currentTarget as HTMLElement;
     target.setPointerCapture(e.pointerId);
-
     let moved = false;
 
     const onMove = (ev: PointerEvent) => {
       const dy = startY - ev.clientY;
       if (Math.abs(dy) > 3) moved = true;
       const sensitivity = ev.shiftKey ? 400 : 200;
-      const next = clamp01(startVol + dy / sensitivity);
-      setVolume(sound.id, next);
+      setVolume(sound.id, clamp01(startVol + dy / sensitivity));
     };
-
     const onUp = (ev: PointerEvent) => {
       target.releasePointerCapture(ev.pointerId);
       window.removeEventListener("pointermove", onMove);
@@ -60,7 +55,6 @@ export function SoundOrb({ sound, index }: Props) {
       setDragging(false);
       if (!moved) toggle(sound.id);
     };
-
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
   };
@@ -84,92 +78,79 @@ export function SoundOrb({ sound, index }: Props) {
 
   return (
     <div
-      className={`orb-rise ${driftPattern} flex flex-col items-center`}
-      style={{
-        animationDelay: `${riseDelay}, ${driftDelay}s`,
-        animationDuration: `0.8s, ${driftDuration}s`,
-      }}
+      className="orbit-wrapper fade-in"
+      style={
+        {
+          "--orbit-radius": `${radius}px`,
+          "--orbit-duration": `${orbitDuration}s`,
+          "--orbit-delay": `${startAngleSec}s`,
+          "--bob-delay": bobDelay,
+          "--orb-glow": sound.glow,
+        } as React.CSSProperties
+      }
     >
-      <div
-        ref={orbRef}
-        role="button"
-        tabIndex={0}
-        aria-pressed={isPlaying}
-        aria-label={`${sound.name} — ${isPlaying ? "playing" : "paused"} at ${volumePct}%`}
-        onPointerDown={startVolumeDrag}
-        onPointerEnter={() => setHover(true)}
-        onPointerLeave={() => setHover(false)}
-        onKeyDown={onKeyDown}
-        className={[
-          "relative size-[110px] sm:size-[125px] cursor-grab active:cursor-grabbing",
-          "rounded-full select-none transition-[box-shadow,background] duration-700 ease-out",
-          "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent",
-          isPlaying ? "orb-breathe" : "",
-        ].join(" ")}
-        style={{
-          ["--orb-glow" as string]: sound.glow,
-          background: isPlaying
-            ? `radial-gradient(circle at 30% 30%, ${sound.glow}, transparent 70%), radial-gradient(circle at 70% 70%, ${sound.glow}33, transparent 60%)`
-            : `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.04), transparent 70%)`,
-          animationDelay: breatheDelay,
-        }}
-      >
+      <div className="orb-bob" style={{ animationDelay: bobDelay }}>
         <div
+          role="button"
+          tabIndex={0}
+          aria-pressed={isPlaying}
+          aria-label={`${sound.name} — ${isPlaying ? "playing" : "paused"} at ${volumePct}%`}
+          onPointerDown={startVolumeDrag}
+          onPointerEnter={() => setHover(true)}
+          onPointerLeave={() => setHover(false)}
+          onKeyDown={onKeyDown}
           className={[
-            "absolute inset-0 rounded-full border transition-colors duration-500",
-            isPlaying ? "border-white/25" : "border-white/10",
+            "relative size-[78px] sm:size-[88px] cursor-grab active:cursor-grabbing",
+            "rounded-full select-none transition-all duration-500",
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3d2817]/30 focus-visible:ring-offset-2",
+            isPlaying ? "orb-halo scale-110" : "scale-100 hover:scale-105",
           ].join(" ")}
-        />
-
-        <svg
-          viewBox="0 0 100 100"
-          className="absolute inset-0 size-full -rotate-90 pointer-events-none"
-          aria-hidden
+          style={{
+            background: `radial-gradient(circle at 35% 30%, #ffffff66, transparent 50%), ${sound.bg}`,
+            boxShadow: isPlaying
+              ? undefined // overridden by orb-halo animation
+              : "0 4px 14px rgba(61, 40, 23, 0.15), inset 0 -3px 8px rgba(61, 40, 23, 0.08)",
+            opacity: isPlaying ? 1 : 0.78,
+          }}
         >
-          <circle
-            cx="50"
-            cy="50"
-            r={RING_RADIUS}
-            fill="none"
-            stroke={sound.glow}
-            strokeWidth={isPlaying ? 1.2 : 0.6}
-            strokeDasharray={RING_CIRCUM}
-            strokeDashoffset={dashOffset}
-            strokeLinecap="round"
-            className="transition-[stroke-dashoffset,stroke-width,opacity] duration-300 ease-out"
-            style={{ opacity: showLabel || isPlaying ? 1 : 0.35 }}
-          />
-        </svg>
+          {/* Volume ring */}
+          <svg
+            viewBox="0 0 100 100"
+            className="absolute inset-0 size-full -rotate-90 pointer-events-none"
+            aria-hidden
+          >
+            <circle
+              cx="50"
+              cy="50"
+              r={RING_RADIUS}
+              fill="none"
+              stroke="#3d2817"
+              strokeWidth={isPlaying ? 1.4 : 0.6}
+              strokeDasharray={RING_CIRCUM}
+              strokeDashoffset={dashOffset}
+              strokeLinecap="round"
+              opacity={showLabel || isPlaying ? 0.55 : 0.2}
+              className="transition-[stroke-dashoffset,stroke-width,opacity] duration-300 ease-out"
+            />
+          </svg>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          {/* Center: emoji */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span className="text-2xl sm:text-3xl">{sound.emoji}</span>
+          </div>
+
+          {/* Volume label appears on hover/active */}
           <span
             className={[
-              "text-3xl sm:text-4xl transition-transform duration-500",
-              isPlaying ? "scale-100" : "scale-90 opacity-70",
+              "absolute -bottom-7 left-1/2 -translate-x-1/2 text-[10px] tabular-nums font-medium transition-opacity duration-300 pointer-events-none whitespace-nowrap",
+              showLabel ? "opacity-70" : "opacity-0",
             ].join(" ")}
+            style={{ color: "var(--ink-soft)" }}
           >
-            {sound.emoji}
-          </span>
-          <span
-            className={[
-              "absolute bottom-[22%] text-[10px] tabular-nums tracking-[0.15em] transition-opacity duration-300",
-              showLabel ? "opacity-50" : "opacity-0",
-            ].join(" ")}
-            style={{ color: "#f4ede4" }}
-          >
-            {volumePct}
+            {sound.name} · {volumePct}
           </span>
         </div>
       </div>
-
-      <span
-        className={[
-          "mt-3 text-xs tracking-wide transition-colors duration-500",
-          isPlaying ? "text-white/85" : "text-white/45",
-        ].join(" ")}
-      >
-        {sound.name}
-      </span>
     </div>
   );
 }

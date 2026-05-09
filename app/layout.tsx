@@ -1,24 +1,31 @@
 // app/layout.tsx
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Caveat, DM_Serif_Display, Quicksand } from "next/font/google";
 import "./globals.css";
 
-const display = Instrument_Serif({
+const hand = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-hand",
+});
+
+const display = DM_Serif_Display({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
   variable: "--font-display",
 });
 
-const body = Inter({
+const body = Quicksand({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-body",
 });
 
 export const metadata: Metadata = {
-  title: "Ambient — Mix sounds for focus & calm",
+  title: "Ambient — A small place to gather your sounds",
   description:
-    "A free, calm space to mix rain, ocean, fireplace and more into your own ambient soundscape.",
+    "Mix gentle ambient sounds — rain, ocean, fireplace and more — into your own quiet soundscape.",
 };
 
 export default function RootLayout({
@@ -27,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${hand.variable} ${display.variable} ${body.variable}`}>
       <body className="antialiased font-body">{children}</body>
     </html>
   );

@@ -1,82 +1,61 @@
 // app/page.tsx
-"use client";
-
-import { useEffect } from "react";
 import { SOUNDS } from "@/lib/sounds";
 import { SoundOrb } from "@/components/SoundOrb";
-import { MasterDock } from "@/components/MasterDock";
-import { PresetBar } from "@/components/PresetBar";
-import { useSoundStore } from "@/store/useSoundStore";
+import { CenterScene } from "@/components/CenterScene";
+import { BottomDock } from "@/components/BottomDock";
 
 export default function Home() {
-  const playing = useSoundStore((s) => s.playing);
-  const volumes = useSoundStore((s) => s.volumes);
-
-  useEffect(() => {
-    let totalWeight = 0;
-    let weightedShift = 0;
-    for (const sound of SOUNDS) {
-      if (playing[sound.id]) {
-        const w = volumes[sound.id] ?? 0.5;
-        totalWeight += w;
-        weightedShift += sound.moodShift * w;
-      }
-    }
-    const finalShift = totalWeight > 0 ? weightedShift / totalWeight : 0;
-    document.body.style.setProperty("--mood-shift", `${finalShift}deg`);
-  }, [playing, volumes]);
-
   return (
     <>
-      <div className="atmos-bg" aria-hidden />
-      <div className="atmos-noise" aria-hidden />
+      <div className="paper-bg" aria-hidden />
+      <div className="paper-grain" aria-hidden />
 
-      <main className="relative min-h-dvh">
-        <div className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
-          {/* Header — capital A, generous size */}
-          <header className="mb-12 text-center sm:mb-16">
+      <main className="relative min-h-dvh overflow-hidden pb-32">
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-5 pt-10 sm:pt-14">
+          {/* Title */}
+          <header className="fade-in text-center" style={{ animationDelay: "0.2s" }}>
             <h1
-              className="font-display text-6xl italic leading-none tracking-tight sm:text-7xl"
-              style={{ color: "#f4ede4" }}
+              className="font-hand text-7xl leading-none sm:text-8xl"
+              style={{ color: "var(--ink)" }}
             >
               Ambient
             </h1>
             <p
-              className="mt-4 font-display text-base italic sm:text-lg"
-              style={{ color: "rgba(244, 237, 228, 0.5)" }}
+              className="mt-2 font-display text-base italic sm:text-lg"
+              style={{ color: "var(--ink-soft)" }}
             >
-              A small place to gather your sounds
+              a small place to gather your sounds
             </p>
           </header>
 
-          {/* Presets */}
-          <section className="mb-14" aria-label="Presets">
-            <PresetBar />
-          </section>
+          {/* Orbital playground */}
+          <div className="relative mt-6 flex h-[760px] w-full items-center justify-center sm:mt-8 sm:h-[820px]">
+            {/* Center scene */}
+            <div className="fade-in" style={{ animationDelay: "0.4s" }}>
+              <CenterScene />
+            </div>
 
-          {/* Sound orbs grid */}
-          <section
-            className="mb-14 grid grid-cols-3 gap-x-4 gap-y-12 sm:grid-cols-4 md:grid-cols-5"
-            aria-label="Sounds"
-          >
+            {/* Orbs orbiting around the center */}
             {SOUNDS.map((sound, i) => (
-              <SoundOrb key={sound.id} sound={sound} index={i} />
+              <SoundOrb
+                key={sound.id}
+                sound={sound}
+                index={i}
+                total={SOUNDS.length}
+              />
             ))}
-          </section>
-
-          {/* Master dock — sticky bottom */}
-          <div className="sticky bottom-6 z-10 flex justify-center">
-            <MasterDock />
           </div>
 
-          {/* Footer hint */}
-          <footer
-            className="mt-12 text-center text-[10px] uppercase tracking-[0.25em]"
-            style={{ color: "rgba(244, 237, 228, 0.25)" }}
+          {/* Hint */}
+          <p
+            className="fade-in mt-2 text-center text-[11px] uppercase tracking-[0.2em]"
+            style={{ color: "var(--ink-fade)", animationDelay: "1s" }}
           >
-            <p>Drag any orb up or down · Click to toggle</p>
-          </footer>
+            click an orb to play · drag up or down to set volume
+          </p>
         </div>
+
+        <BottomDock />
       </main>
     </>
   );
